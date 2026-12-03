@@ -72,29 +72,38 @@
   font-weight: 700;
 }
 
-.ML__ams,
-.ML__bb {
+.ML__ams {
   font-family: var(--text-font-family), 'Times New Roman', KaTeX_AMS !important;
 }
 
+/* Letter-variant commands (\mathbb, \mathcal, \mathscr, \mathfrak, \mathsf,
+   \mathtt) emit plain ASCII letters; the variant shape exists only in the
+   KaTeX font. A text font listed first has a normal glyph for those letters
+   and wins, so the KaTeX font goes first and the text font stack (incl.
+   LatinDigits/UO override faces) is the fallback for glyphs it lacks
+   (e.g. KaTeX_AMS only covers A-Z and k, so \mathbb{1} uses the text font). */
+.ML__bb {
+  font-family: KaTeX_AMS, var(--text-font-family), 'Times New Roman' !important;
+}
+
 .ML__cal {
-  font-family: var(--text-font-family), 'Times New Roman', KaTeX_Caligraphic !important;
+  font-family: KaTeX_Caligraphic, var(--text-font-family), 'Times New Roman' !important;
 }
 
 .ML__frak {
-  font-family: var(--text-font-family), 'Times New Roman', KaTeX_Fraktur !important;
+  font-family: KaTeX_Fraktur, var(--text-font-family), 'Times New Roman' !important;
 }
 
 .ML__tt {
-  font-family: var(--text-font-family), 'Times New Roman', KaTeX_Typewriter !important;
+  font-family: KaTeX_Typewriter, var(--text-font-family), 'Times New Roman' !important;
 }
 
 .ML__script {
-  font-family: var(--text-font-family), 'Times New Roman', KaTeX_Script !important;
+  font-family: KaTeX_Script, var(--text-font-family), 'Times New Roman' !important;
 }
 
 .ML__sans {
-  font-family: var(--text-font-family), 'Times New Roman', KaTeX_SansSerif !important;
+  font-family: KaTeX_SansSerif, var(--text-font-family), 'Times New Roman' !important;
 }
 
 .ML__accent-body {
