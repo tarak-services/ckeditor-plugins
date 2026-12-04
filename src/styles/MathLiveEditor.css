@@ -36,7 +36,9 @@
    paint freely above/below. */
 .ML__content {
   overflow: visible !important;
-  clip-path: inset(-100% 0 -100% 0);
+  clip-path: inset(-100% 0 -100% -0.3em);
+  /* Left bleed: a limit under a slanted ∫ (MathLive margin-left < 0) hangs
+     left of the box; wide formulas still clip at the right edge. */
 }
 
 /* dont add to this one any other fonts */
