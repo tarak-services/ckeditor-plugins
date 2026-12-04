@@ -6,7 +6,7 @@ import styles from './MathLivePlugin.module.css';
 import mathEditorCss from '../styles/MathLiveEditor.css?inline'; // Import CSS as string
 import LatexCodeEditor from '../components/LatexCodeEditor/LatexCodeEditor.jsx';
 import { formatLatexForEditor } from '../utils/latexFormatter.js';
-import { prepareMathLatexForRender, isKokilaFontFamily } from '../utils/fracReplace.js';
+import { prepareMathLatexForRender, isKokilaFontFamily, NOT_EQUAL_MACROS } from '../utils/fracReplace.js';
 import { applyMatrixSpacing, hasMatrix } from '../utils/matrixSpacing.js';
 
 // Suppress ResizeObserver errors (harmless warnings from MathLive keyboard)
@@ -154,6 +154,18 @@ const MathLiveDialog = ({
     const overrideCss = textFontFamily ? `:host { --text-font-family: ${textFontFamily}; }` : '';
     style.textContent = mathEditorCss + '\n' + overrideCss;
     element.shadowRoot.appendChild(style);
+
+    // Draw \ne / \neq as the font's own ≠ (see replaceNeWithGlyph); the
+    // stored LaTeX stays \ne. Merge: assigning `macros` replaces MathLive's
+    // default macro set, and reading it throws until the field is mounted.
+    const applyNotEqualMacros = () => {
+      element.macros = { ...element.macros, ...NOT_EQUAL_MACROS };
+    };
+    try {
+      applyNotEqualMacros();
+    } catch (_) {
+      element.addEventListener('mount', applyNotEqualMacros, { once: true });
+    }
 
     element.value = preparedInitial;
 

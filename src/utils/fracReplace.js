@@ -132,6 +132,41 @@ export function replaceIntWithIntop(latex) {
 }
 
 /**
+ * LaTeX that draws ≠ as the single U+2260 character, spaced as a relation.
+ * Shared with the mathfield `\ne`/`\neq` macros (see `NOT_EQUAL_MACROS`).
+ */
+export const NOT_EQUAL_GLYPH_LATEX = '\\mathrel{\\char"2260}';
+
+/**
+ * Draw `\ne` / `\neq` as the font's own ≠ glyph.
+ *
+ * MathLive builds `\ne` from two pieces: a KaTeX-only slash (U+E020) laid
+ * over an `=`. Our math font stack draws the `=` in the text font (Times New
+ * Roman / Kokila), so the KaTeX slash sits off-centre on it and the symbol
+ * looks unlike a ≠ typed in ordinary text. The single U+2260 character comes
+ * from the text font instead, matching ordinary text.
+ *
+ * Skips `\neg`, `\nearrow`, `\newline`, etc., and the `\\` row break followed
+ * by the letters "ne".
+ *
+ * Display-only: apply it right before `convertLatexToMarkup`, never to LaTeX
+ * that gets saved (so it is not part of `prepareMathLatexForRender`, which
+ * the math dialog also runs on the LaTeX it stores).
+ */
+export function replaceNeWithGlyph(latex) {
+  return latex.replace(/(?<!\\)((?:\\\\)*)\\neq?(?![a-zA-Z])/g, `$1${NOT_EQUAL_GLYPH_LATEX}`);
+}
+
+/**
+ * Mathfield macros that render `\ne` / `\neq` the same way as
+ * `replaceNeWithGlyph`, while the stored LaTeX stays `\ne` / `\neq`.
+ */
+export const NOT_EQUAL_MACROS = {
+  ne: { def: NOT_EQUAL_GLYPH_LATEX, args: 0, captureSelection: true, expand: false },
+  neq: { def: NOT_EQUAL_GLYPH_LATEX, args: 0, captureSelection: true, expand: false },
+};
+
+/**
  * Apply MathLive render-time LaTeX normalizations.
  *
  * `options.useRaisebox` is forwarded to `replaceFracWithCfrac` so callers can

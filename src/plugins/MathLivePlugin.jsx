@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import 'mathlive/static.css';  // Required for convertLatexToMarkup rendered output
 import MathLiveDialog from './MathLiveDialog.jsx';
 import MathLiveErrorBoundary from './MathLiveErrorBoundary.jsx';
-import { prepareMathLatexForRender, isKokilaFontFamily } from '../utils/fracReplace';
+import { prepareMathLatexForRender, isKokilaFontFamily, replaceNeWithGlyph } from '../utils/fracReplace';
 import { applyMathLatexMarginStyles, extractMathMarginsFromView } from '../utils/mathMarginUtils';
 
 // We'll import MathLive functions dynamically to avoid interfering with initialization
@@ -385,7 +385,7 @@ export default function createMathLivePlugin(CKEditor, options = {}) {
         }
       } else if (convertLatexToMarkup) {
         try {
-          element.innerHTML = convertLatexToMarkup(latexToRender, renderOptions);
+          element.innerHTML = convertLatexToMarkup(replaceNeWithGlyph(latexToRender), renderOptions);
         } catch (e) {
           this._renderFallback(element, latex);
         }

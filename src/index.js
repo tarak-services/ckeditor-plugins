@@ -79,6 +79,8 @@ export {
   prepareMathLatexForRender,
   replaceFracWithCfrac,
   replaceIntWithIntop,
+  replaceNeWithGlyph,
+  NOT_EQUAL_MACROS,
   isKokilaFontFamily
 } from './utils/fracReplace.js';
 export {
