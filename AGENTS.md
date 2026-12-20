@@ -18,7 +18,7 @@ Consumers need `VITE_CKEDITOR_LICENSE_KEY` in their `.env`. CKEditor comes from 
 ## Layout
 
 - `src/index.js` — main entry: re-exports plugins, `createAllPlugins(CKEditor, options)`, `createEditorConfig(CKEditor, customPlugins, mentionFeeds?, licenseKey?)`, `RichTextEditor`, hooks, utils
-- `src/plugins/` — 29 plugin factories. Notable: `MathLivePlugin.jsx` (LaTeX via mathlive), `BarcodePlugin.jsx` (jsbarcode), `QRCodePlugin.jsx`, `FontSymbolSelectorPlugin.jsx`, table plugins (`TableCellBorderPlugin.js` = Excel-style per-side borders on selected cells, stored in the built-in `tableCellBorder*` attributes), margin/alignment plugins
+- `src/plugins/` — one factory per plugin. Notable: `MathLivePlugin.jsx` (LaTeX via mathlive), `BarcodePlugin.jsx` (jsbarcode), `QRCodePlugin.jsx`, `FontSymbolSelectorPlugin.jsx`, table plugins (`TableCellBorderPlugin.js` = Excel-style per-side borders on selected cells, stored in the built-in `tableCellBorder*` attributes), margin/alignment plugins
 - `src/editors/RichTextEditor.jsx` — drop-in React editor (bundles most plugins; no Barcode)
 - `src/editors/editorConfig.js` — shared plugin list, toolbar, htmlSupport config
 - `src/styles/` — `RichTextEditor.css`, `MathLiveEditor.css`, `content-output.css` (preview/PDF output); consumers import these explicitly
@@ -30,7 +30,7 @@ Each plugin is a factory `createXxxPlugin(CKEditor, options?)` that destructures
 
 ## Consumer Integration
 
-- Setmaker simple editor: `setmaker/web/src/components/editors/RichTextEditorWrapper.jsx` (wraps `RichTextEditor`)
+- Setmaker simple editor: `setmaker/web/src/features/authoring/editors/RichTextEditorWrapper.jsx` (wraps `RichTextEditor`)
 - Setmaker multi-root: `MultiRootRichTextEditor.jsx` via `createAllPlugins` + `createEditorConfig`
 - Packer: `packer/frontend/src/components/LabelContentEditor.jsx` and `RichTextEditor.jsx` (same factory pattern)
 - Both consumers set Vite `resolve.dedupe` for `ckeditor5`, `mathlive`, `react`, etc. — required to avoid the `ckeditor-duplicated-modules` runtime error. Keep new deps deduped there too.
