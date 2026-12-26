@@ -156,7 +156,7 @@
   margin: 0px;
 }
 
-/* Layout table styling - no borders, no padding */
+/* Layout table styling - no borders, and no padding unless the cell sets its own */
 .ck-content table.layout-table {
   border: none !important;
   border-collapse: collapse;
@@ -166,6 +166,10 @@
 .ck-content table.layout-table td,
 .ck-content table.layout-table th {
   border: none !important;
+}
+
+.ck-content table.layout-table td:not([style*="padding"]),
+.ck-content table.layout-table th:not([style*="padding"]) {
   padding: 0 !important;
 }
 
