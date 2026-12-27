@@ -13,7 +13,8 @@ import('mathlive').then(ml => {
   convertLatexToMarkup = ml.convertLatexToMarkup;
   convertLatexToMathMl = ml.convertLatexToMathMl;
   // The apps do not ship MathLive's key sounds, so each one would be a 404.
-  ml.MathfieldElement.soundsDirectory = null;
+  // MathLive's non-browser build (used by tests) has no MathfieldElement.
+  if (ml.MathfieldElement) ml.MathfieldElement.soundsDirectory = null;
 });
 
 // NOTE: ResizeObserver warnings from MathLive are harmless and expected
