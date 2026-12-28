@@ -57,7 +57,7 @@ function penaltyScore({ size, data }) {
   return score + (Math.ceil(Math.abs(darkCount * 20 - total * 10) / total) - 1) * 10;
 }
 
-/** The whole value in one mode, as the client's generator does. */
+/** The whole value in one mode, as N GPO's generator does. */
 function singleSegment(value) {
   if (/^\d+$/.test(value)) return [{ data: value, mode: 'numeric' }];
   if (/^[0-9A-Z $%*+./:-]+$/.test(value)) return [{ data: value, mode: 'alphanumeric' }];
@@ -66,7 +66,7 @@ function singleSegment(value) {
 
 /**
  * PNG data URL for the QR code of an <img> tag (or its attributes).
- * data-qrcode-style="4-H" (or "4-H-6", its first name) draws the client's style: version 4, error level H and
+ * data-qrcode-style="4-H" (or "4-H-6", its first name) draws the N GPO QR: version 4, error level H and
  * the mask with the lowest penalty. The qrcode library scores masks differently, so the mask is chosen here.
  * A value too long for version 4 gets a bigger code. Without the attribute the library decides everything.
  */

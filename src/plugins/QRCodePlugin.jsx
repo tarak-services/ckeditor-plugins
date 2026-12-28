@@ -14,7 +14,7 @@ const dispatchAlert = (message, type = 'error') => {
 /** QR styles offered in the popup, saved on the image as data-qrcode-style. The default saves no attribute. */
 const QR_STYLES = {
   '': 'Default (automatic)',
-  '4-H': 'Client style (version 4, error correction H)'
+  '4-H': 'N GPO QR'
 };
 
 /**
@@ -394,7 +394,7 @@ export default function createQRCodePlugin(CKEditor) {
     const isEditing = editOptions !== null;
     const initialText = editOptions?.text || '';
     const initialSize = editOptions?.size || 15;
-    // "4-H-6" is the first name of the client style
+    // "4-H-6" is the first name of the N GPO QR
     const initialStyle = /^4-H(-6)?$/.test(editOptions?.style) ? '4-H' : '';
     const existingImageElement = editOptions?.imageElement || null;
 
