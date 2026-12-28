@@ -1,4 +1,4 @@
-import * as QRCode from 'qrcode';
+import { qrCodeDataUrl } from '../utils/qrCode.js';
 import { getDoubleClickObserver } from './doubleClickObserver.js';
 
 /**
@@ -9,6 +9,12 @@ const dispatchAlert = (message, type = 'error') => {
   window.dispatchEvent(new CustomEvent('showAlert', {
     detail: { message, type }
   }));
+};
+
+/** QR styles offered in the popup, saved on the image as data-qrcode-style. The default saves no attribute. */
+const QR_STYLES = {
+  '': 'Default (automatic)',
+  '4-H': 'Client style (version 4, error correction H)'
 };
 
 /**
@@ -42,13 +48,13 @@ export default function createQRCodePlugin(CKEditor) {
 
     // Allow data-qrcode-value and data-qrcode-size on imageInline
     schema.extend('imageInline', {
-      allowAttributes: ['data-qrcode-value', 'data-qrcode-size']
+      allowAttributes: ['data-qrcode-value', 'data-qrcode-size', 'data-qrcode-style']
     });
 
     // Also allow on imageBlock if it exists
     if (schema.isRegistered('imageBlock')) {
       schema.extend('imageBlock', {
-        allowAttributes: ['data-qrcode-value', 'data-qrcode-size']
+        allowAttributes: ['data-qrcode-value', 'data-qrcode-size', 'data-qrcode-style']
       });
     }
 
@@ -180,6 +186,27 @@ export default function createQRCodePlugin(CKEditor) {
           }
         }
       });
+
+      ['imageInline', 'imageBlock'].forEach(name => {
+        dispatcher.on(`attribute:data-qrcode-style:${name}`, (evt, data, conversionApi) => {
+          if (!conversionApi.consumable.consume(data.item, evt.name)) {
+            return;
+          }
+          const viewElement = conversionApi.mapper.toViewElement(data.item);
+          if (!viewElement) return;
+
+          const img = viewElement.is('element', 'img')
+            ? viewElement
+            : Array.from(viewElement.getChildren()).find(child => child.is('element', 'img'));
+          if (!img) return;
+
+          if (data.attributeNewValue) {
+            conversionApi.writer.setAttribute('data-qrcode-style', data.attributeNewValue, img);
+          } else {
+            conversionApi.writer.removeAttribute('data-qrcode-style', img);
+          }
+        });
+      });
     });
 
     // Upcast (view -> model): Read attributes from the img element
@@ -206,6 +233,10 @@ export default function createQRCodePlugin(CKEditor) {
         }
         if (qrSize) {
           conversionApi.writer.setAttribute('data-qrcode-size', qrSize, modelElement);
+        }
+        const qrStyle = viewItem.getAttribute('data-qrcode-style');
+        if (qrValue && qrStyle) {
+          conversionApi.writer.setAttribute('data-qrcode-style', qrStyle, modelElement);
         }
       }, { priority: 'low' });
     });
@@ -345,6 +376,7 @@ export default function createQRCodePlugin(CKEditor) {
           this._showQRCodeDialog(editor, {
             text: text,
             size: size,
+            style: modelElement.getAttribute('data-qrcode-style') || '',
             imageElement: modelElement
           });
         }
@@ -362,6 +394,8 @@ export default function createQRCodePlugin(CKEditor) {
     const isEditing = editOptions !== null;
     const initialText = editOptions?.text || '';
     const initialSize = editOptions?.size || 15;
+    // "4-H-6" is the first name of the client style
+    const initialStyle = /^4-H(-6)?$/.test(editOptions?.style) ? '4-H' : '';
     const existingImageElement = editOptions?.imageElement || null;
 
     // Get variables from editor config (qrCodeVariables or from mention config)
@@ -415,10 +449,16 @@ export default function createQRCodePlugin(CKEditor) {
                style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; box-sizing: border-box;" autocomplete="off" />
         <div id="qrcode-dropdown" style="display: none; position: absolute; top: 100%; left: 0; right: 0; max-height: 200px; overflow-y: auto; background: white; border: 1px solid #ddd; border-top: none; border-radius: 0 0 4px 4px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); z-index: 10001;"></div>
       </div>
-      <div style="margin-bottom: 20px;">
+      <div style="margin-bottom: 16px;">
         <label style="display: block; margin-bottom: 8px; font-weight: 500;">Size (pixels):</label>
         <input type="number" id="qrcode-size" min="1" max="1000" step="1"
                style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; box-sizing: border-box;" />
+      </div>
+      <div style="margin-bottom: 20px;">
+        <label for="qrcode-style" style="display: block; margin-bottom: 8px; font-weight: 500;">QR style:</label>
+        <select id="qrcode-style" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; box-sizing: border-box;">
+          ${Object.entries(QR_STYLES).map(([key, label]) => `<option value="${key}" ${key === initialStyle ? 'selected' : ''}>${label}</option>`).join('')}
+        </select>
       </div>
       <div style="display: flex; gap: 10px; justify-content: flex-end;">
         <button id="qrcode-cancel" style="padding: 8px 16px; border: 1px solid #ddd; background: white; color: black; border-radius: 4px; cursor: pointer; font-size: 14px;">Cancel</button>
@@ -431,6 +471,7 @@ export default function createQRCodePlugin(CKEditor) {
 
     const textInput = dialog.querySelector('#qrcode-text');
     const sizeInput = dialog.querySelector('#qrcode-size');
+    const styleSelect = dialog.querySelector('#qrcode-style');
     const cancelBtn = dialog.querySelector('#qrcode-cancel');
     const insertBtn = dialog.querySelector('#qrcode-insert');
     const dropdown = dialog.querySelector('#qrcode-dropdown');
@@ -619,14 +660,8 @@ export default function createQRCodePlugin(CKEditor) {
       // The actual QR will be regenerated at render time with real values
       const qrText = text;
 
-      const dataUrl = await QRCode.toDataURL(qrText, {
-        width: size,
-        margin: 0,
-        color: {
-          dark: '#000000',
-          light: '#FFFFFF'
-        }
-      });
+      const style = styleSelect.value;
+      const dataUrl = await qrCodeDataUrl(qrText, ` width="${size}" data-qrcode-style="${style}"`, size);
 
       editor.model.change(writer => {
         if (isEditing) {
@@ -660,6 +695,11 @@ export default function createQRCodePlugin(CKEditor) {
             writer.setAttribute('height', size.toString(), elementToReplace);
             writer.setAttribute('data-qrcode-value', text, elementToReplace);
             writer.setAttribute('data-qrcode-size', size.toString(), elementToReplace);
+            if (style) {
+              writer.setAttribute('data-qrcode-style', style, elementToReplace);
+            } else {
+              writer.removeAttribute('data-qrcode-style', elementToReplace);
+            }
           } else {
             // If we can't find the element, just insert a new one
             const imageElement = writer.createElement('imageInline', {
@@ -668,7 +708,8 @@ export default function createQRCodePlugin(CKEditor) {
               width: size.toString(),
               height: size.toString(),
               'data-qrcode-value': text,
-              'data-qrcode-size': size.toString()
+              'data-qrcode-size': size.toString(),
+              ...(style && { 'data-qrcode-style': style })
             });
             const insertPosition = selection.getFirstPosition();
             editor.model.insertContent(imageElement, insertPosition);
@@ -681,7 +722,8 @@ export default function createQRCodePlugin(CKEditor) {
             width: size.toString(),
             height: size.toString(),
             'data-qrcode-value': text,
-            'data-qrcode-size': size.toString()
+            'data-qrcode-size': size.toString(),
+            ...(style && { 'data-qrcode-style': style })
           });
 
           // Insert at the current selection position
