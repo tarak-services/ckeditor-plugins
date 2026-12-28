@@ -235,6 +235,7 @@ export function createEditorConfig(CKEditor, customPlugins = {}, mentionFeeds = 
           attributes: [
             'data-qrcode-value',
             'data-qrcode-size',
+            'data-qrcode-style',
             'data-barcode-value',
             'data-barcode-format',
             'data-barcode-height',
